@@ -1,0 +1,2 @@
+# AULA HERO 68 Air (제조사 ID 372e: 유선 103e, 2.4G 수신기 106c 등 전 제품) - 브라우저 웹 드라이버(WebHID)용 hidraw 접근 허용
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="372e", MODE="0660", GROUP="plugdev", TAG+="uaccess"

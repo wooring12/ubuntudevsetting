@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""AULA HERO 68 Air(372e:103e) 유선 멈춤 우회.
+
+리눅스는 아무 프로그램도 열지 않은 HID 통로의 수신을 하지 않는다. 이 키보드의
+제조사 전용 통로(인터페이스 2)는 평소 아무도 열지 않아서 키보드가 보내는 상태
+신호가 빠져나가지 못한다. 이 프로그램은 그 통로를 열어 두고 들어오는 데이터를
+읽어서 버리기만 한다. 키 입력 통로(인터페이스 0, 1)는 건드리지 않는다.
+"""
+import glob, os, select, time
+
+VENDOR, PRODUCT, IFACE = "372e", "103e", "2"
+
+def find_node():
+    for dev in glob.glob("/sys/bus/usb/devices/[0-9]*-[0-9]*"):
+        if ":" in os.path.basename(dev):
+            continue
+        try:
+            if open(dev + "/idVendor").read().strip() != VENDOR: continue
+            if open(dev + "/idProduct").read().strip() != PRODUCT: continue
+        except OSError:
+            continue
+        hits = glob.glob("%s/%s:1.%s/*/hidraw/hidraw*" % (dev, os.path.basename(dev), IFACE))
+        if hits:
+            return "/dev/" + os.path.basename(hits[0])
+    return None
+
+def main():
+    fd = None; node = None
+    while True:
+        if fd is None:
+            node = find_node()
+            if node:
+                try:
+                    fd = os.open(node, os.O_RDONLY | os.O_NONBLOCK)
+                    print("열림", node, flush=True)
+                except OSError as e:
+                    print("열기 실패", node, e.strerror, flush=True)
+            if fd is None:
+                time.sleep(1); continue
+        try:
+            r, _, x = select.select([fd], [], [fd], 2)
+            if r or x:
+                if not os.read(fd, 4096):
+                    raise OSError("eof")
+            elif not os.path.exists(node):
+                raise OSError("gone")
+        except BlockingIOError:
+            pass
+        except OSError:
+            try: os.close(fd)
+            except OSError: pass
+            print("닫힘", node, flush=True)
+            fd = None; time.sleep(0.5)
+
+if __name__ == "__main__":
+    main()

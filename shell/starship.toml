@@ -1,0 +1,222 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Catppuccin Mocha · Rounded Powerline Pills · Tux Penguin & Nerd Font v3 Icons
+add_newline = true
+command_timeout = 400
+palette = "catppuccin_mocha"
+
+format = """
+[╭─](frame)\
+[](sapphire)$os$username$hostname[](sapphire) \
+$directory\
+$git_branch$git_status$git_state$git_metrics\
+$c$rust$golang$python$nodejs$bun$java$lua\
+$docker_context$kubernetes$cmd_duration$jobs
+[╰─](frame)$status$character"""
+
+right_format = "$time"
+
+# ── 프롬프트 문자 / 종료 상태 ──────────────────────────────
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold mauve)"
+
+[status]
+disabled = false
+symbol = " "
+success_symbol = ""
+not_found_symbol = "󰍉 "
+not_executable_symbol = " "
+sigint_symbol = "󰜺 "
+signal_symbol = "󱐋 "
+style = "bg:red fg:crust bold"
+format = '[](red)[$symbol$common_meaning$signal_name$maybe_int]($style)[](red) '
+
+# ── OS 펭귄(Tux) 배지 / 사용자 / 호스트 ────────────────────
+[os]
+disabled = false
+style = "bg:sapphire fg:crust bold"
+format = "[ $symbol ]($style)"
+
+[os.symbols]
+Ubuntu = ""
+Linux = ""
+Debian = ""
+Alpine = ""
+RockyLinux = ""
+RedHatEnterprise = "󱄛"
+Macos = ""
+Windows = "󰍲"
+
+[username]
+show_always = false
+style_user = "bg:sapphire fg:crust bold"
+style_root = "bg:red fg:crust bold"
+format = "[$user ]($style)"
+
+[hostname]
+ssh_only = true
+ssh_symbol = "󰣀 "
+style = "bg:sapphire fg:crust bold"
+format = "[$ssh_symbol$hostname ]($style)"
+
+# ── 디렉터리 ──────────────────────────────────────────────
+[directory]
+style = "bg:blue fg:crust bold"
+read_only_style = "bg:blue fg:red bold"
+truncation_length = 3
+truncate_to_repo = true
+truncation_symbol = "…/"
+read_only = " "
+format = '[](blue)[ $path]($style)[$read_only]($read_only_style)[](blue) '
+
+[directory.substitutions]
+"~/workspace" = "󰙅 ws"
+"Documents" = "󰈙 Documents"
+"Downloads" = " Downloads"
+
+# ── Git ───────────────────────────────────────────────────
+[git_branch]
+symbol = " "
+style = "bg:mauve fg:crust bold"
+format = '[](mauve)[$symbol$branch(:$remote_branch)]($style)[](mauve) '
+
+[git_status]
+style = "bg:yellow fg:crust bold"
+format = '([](yellow)[$all_status$ahead_behind]($style)[](yellow) )'
+conflicted = "=${count}"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+untracked = "?${count}"
+stashed = "󰏗"
+modified = "!${count}"
+staged = "+${count}"
+renamed = "»${count}"
+deleted = "✘${count}"
+
+[git_state]
+style = "bold red"
+format = '\([$state( $progress_current/$progress_total)]($style)\) '
+
+[git_metrics]
+disabled = false
+added_style = "bold green"
+deleted_style = "bold red"
+format = '([+$added]($added_style) )([-$deleted]($deleted_style) )'
+
+# ── 언어 / 런타임 배지 ────────────────────────────────────
+[c]
+symbol = " "
+style = "bg:lavender fg:crust bold"
+format = '[](lavender)[$symbol($version)]($style)[](lavender) '
+
+[rust]
+symbol = " "
+style = "bg:peach fg:crust bold"
+format = '[](peach)[$symbol($version)]($style)[](peach) '
+
+[golang]
+symbol = " "
+style = "bg:sky fg:crust bold"
+format = '[](sky)[$symbol($version)]($style)[](sky) '
+
+[python]
+symbol = " "
+style = "bg:yellow fg:crust bold"
+format = '[](yellow)[$symbol${pyenv_prefix}(${version})(\($virtualenv\))]($style)[](yellow) '
+
+[nodejs]
+symbol = " "
+style = "bg:green fg:crust bold"
+format = '[](green)[$symbol($version)]($style)[](green) '
+
+[bun]
+symbol = " "
+style = "bg:rosewater fg:crust bold"
+format = '[](rosewater)[$symbol($version)]($style)[](rosewater) '
+
+[java]
+symbol = " "
+style = "bg:maroon fg:crust bold"
+format = '[](maroon)[$symbol($version)]($style)[](maroon) '
+
+[lua]
+symbol = " "
+style = "bg:blue fg:crust bold"
+format = '[](blue)[$symbol($version)]($style)[](blue) '
+
+# ── 컨테이너 / 클러스터 ────────────────────────────────────
+[custom.docker]
+description = "Docker/Compose 폴더에서 실행 중인 컨테이너 수 표시"
+detect_files = ["compose.yaml", "compose.yml", "docker-compose.yml", "docker-compose.yaml", "Dockerfile"]
+command = 'curl -s --max-time 0.12 --unix-socket /var/run/docker.sock http://localhost/info 2>/dev/null | grep -o "\"ContainersRunning\":[0-9]*" | cut -d: -f2 | awk "{print \$1\" up\"}"'
+when = "test -S /var/run/docker.sock"
+symbol = " "
+style = "bg:teal fg:crust bold"
+format = '[](teal)[$symbol($output)]($style)[](teal) '
+
+[docker_context]
+symbol = " "
+style = "bg:teal fg:crust bold"
+format = '[](teal)[$symbol$context]($style)[](teal) '
+only_with_files = true
+
+[kubernetes]
+disabled = true
+symbol = "󱃾 "
+style = "bg:lavender fg:crust bold"
+format = '[](lavender)[$symbol$context( \($namespace\))]($style)[](lavender) '
+
+# ── 실행 시간 / 백그라운드 잡 / 우측 시각 ──────────────────
+[cmd_duration]
+min_time = 2_000
+show_milliseconds = false
+style = "bg:flamingo fg:crust bold"
+format = '[](flamingo)[ $duration]($style)[](flamingo) '
+
+[jobs]
+symbol = " "
+style = "bg:sky fg:crust bold"
+number_threshold = 1
+format = '[](sky)[$symbol$number]($style)[](sky) '
+
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+style = "bg:surface0 fg:subtext1"
+format = '[](surface0)[ $time]($style)[](surface0)'
+
+[package]
+disabled = true
+
+# ── Catppuccin Mocha 팔레트 ───────────────────────────────
+[palettes.catppuccin_mocha]
+frame = "bold surface2"
+rosewater = "#f5e0dc"
+flamingo = "#f2cdcd"
+pink = "#f5c2e7"
+mauve = "#cba6f7"
+red = "#f38ba8"
+maroon = "#eba0ac"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+teal = "#94e2d5"
+sky = "#89dceb"
+sapphire = "#74c7ec"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+subtext1 = "#bac2de"
+subtext0 = "#a6adc8"
+overlay2 = "#9399b2"
+overlay1 = "#7f849c"
+overlay0 = "#6c7086"
+surface2 = "#585b70"
+surface1 = "#45475a"
+surface0 = "#313244"
+base = "#1e1e2e"
+mantle = "#181825"
+crust = "#11111b"

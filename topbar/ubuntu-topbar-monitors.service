@@ -1,0 +1,13 @@
+[Unit]
+Description=Ubuntu GNOME Top Bar RunCat & Docker Live Status Monitors
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/share/topbar-monitors/topbar_monitors.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target default.target

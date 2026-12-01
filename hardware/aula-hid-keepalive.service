@@ -1,0 +1,10 @@
+[Unit]
+Description=AULA HERO 68 Air 유선 멈춤 우회 (제조사 전용 HID 통로를 열어 둠)
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/.local/bin/aula-hid-keepalive
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
