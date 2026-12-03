@@ -2,7 +2,7 @@
 
 # ubuntudevsetting
 
-**Ubuntu GNOME 데스크톱과 고속 Zsh 터미널 개발 환경을 모듈형 스크립트와 AI 에이전트 스킬로 한 번에 구성하는 표준 세팅 도구**
+**Ubuntu GNOME 데스크톱과 쾌적한 Zsh 터미널 개발 환경을 명령 한 줄로 깔끔하게 세팅하는 모듈형 워크스테이션 도구**
 
 [![Platform](https://img.shields.io/badge/Platform-Ubuntu%20GNOME%20%7C%20Headless%20Linux-E95420?logo=ubuntu&logoColor=white)](#download--installation)
 [![Shell](https://img.shields.io/badge/Shell-Bash%20%2B%20Zsh-4EAA25?logo=gnu-bash&logoColor=white)](#tech-stack)
@@ -36,7 +36,7 @@
   <img src="./docs/demo.gif" alt="ubuntudevsetting demo" width="100%"/>
 </div>
 
-`ubuntudevsetting`은 **Ubuntu GNOME 데스크톱(WhiteSur 다크 테마 · 하단 중앙 독 · RunCat/Docker 상단바)**부터 **헤드리스 SSH 서버용 터미널 스택(지연 로드 Zsh · Starship · `fview` 만능 문서 뷰어 · `Yazi` · AI CLI 상태줄)**까지, 필요한 모듈만 골라 안전하게(`--dry-run` 미리보기 & `~/.cache/ubuntudevsetting-backup/` 자동 백업) 배포하는 재현형 워크스테이션 프로비저너입니다.
+새 Ubuntu PC나 원격 Linux 서버를 받아도 매번 똑같이 쾌적한 개발 환경을 5분 만에 복원할 수 있습니다. **WhiteSur 다크 데스크톱 · 상단바 RunCat CPU/Docker 모니터**부터 **0.1초 만에 열리는 Zsh · Catppuccin Mocha Starship 프롬프트 · 터미널 만능 문서 뷰어(`fview` + `Yazi`) · AI CLI 상태줄**까지 원하는 모듈만 골라 적용할 수 있으며, `--dry-run` 미리보기와 자동 백업으로 기존 설정을 안전하게 보호합니다.
 
 ---
 
@@ -64,27 +64,27 @@
   <img src="./docs/architecture.svg" alt="ubuntudevsetting architecture" width="100%"/>
 </div>
 
-> **Zero Third-Party Bloat in Git**: 외부 바이너리(`starship`, `lsd`, `yazi`, `glow`, `veet`), `D2Coding Nerd Font`, `WhiteSur` 테마, `zsh-autosuggestions`/`zsh-syntax-highlighting`은 저장소에 복사하지 않고 `external/` 스크립트로 공식 GitHub 릴리스·APT에서 내려받습니다. 개인 키와 로컬 별칭은 `~/.secrets.zsh`(`0600`) 및 `~/.zshrc.local`에만 격리됩니다.
+> **가볍고 깔끔한 저장소 구성**: `starship`, `lsd`, `yazi`, `glow`, `veet`, `D2Coding Nerd Font`, `WhiteSur` 테마 같은 외부 도구·테마는 저장소에 묶어 두지 않고 `external/` 스크립트로 공식 배포처에서 직접 설치합니다. 개인 API 키와 별칭은 Git 추적에서 제외된 `~/.secrets.zsh`(`0600`)와 `~/.zshrc.local`에만 분리 보관합니다.
 
 ---
 
 ## Key Features
 
-| 영역 | 기존 우분투 기본 환경의 한계 | `ubuntudevsetting`의 해결 방식 |
+| 영역 | 기본 우분투의 불편함 | `ubuntudevsetting`의 해결 방식 |
 | :--- | :--- | :--- |
-| **GNOME 데스크톱** | 기본 테마·좌측 전체 독·한글 입력기·개발용 고정폭 폰트를 매번 수동 설정 | `desktop/apply-gnome-settings.sh` + `WhiteSur-Dark` 테마·아이콘·배경화면, 하단 중앙 자동숨김 독(`48px`), `D2KodingLigature Nerd Font Mono 12`, `ibus` 한글(`kr+kr104`, `hangul`) 일괄 적용 |
-| **상단바 Live 모니터** | GNOME 셸 확장이 버전마다 깨지거나 Docker 컨테이너 제어를 터미널에서 매번 입력 | `topbar/topbar_monitors.py`가 `org.kde.StatusNotifierItem` D-Bus 프로토콜과 `systemd --user`로 동작해 **CPU 비례 RunCat 애니메이션**과 `/var/run/docker.sock` 연동 **고정 높이 스크롤 GTK3 제어창**(검색·셸·로그·시작/중지/재시작) 제공 |
-| **고속 Zsh & 프롬프트** | `nvm.sh` 즉시 로드로 셸 기동이 ~640ms 이상 지연되고, ssh/IDE 환경에서 배너가 충돌 | `shell/zshrc`가 기본 Node `PATH`만 선주입하고 `nvm()` 호출 시 지연 로드(~0.1초 기동); `Starship`(Catppuccin Mocha 2줄 알약 프롬프트), `tux` 시스템 상태 배너, `lsd` 아이콘 목록, `zoxide`·`fzf`·회색 자동 추천 통합 |
-| **만능 문서 뷰어 `fview`** | 터미널에서 `.docx`, `.xlsx`, `.pptx`, `.pdf`, `.sqlite`, `.ipynb`를 바로 읽기 어려움 | `viewer/fview` + `Yazi`(`piper` 프리뷰어)가 확장자별 도구(`glow`, `pandoc`, `pdftotext`, `w3m`, `openpyxl`, `python-pptx`, `sqlite3`)로 변환해 동아시아 문자 폭 정렬 표로 출력하고 `${XDG_CACHE_HOME:-~/.cache}/fview`에 캐시 |
-| **AI CLI 상태줄** | Antigravity CLI(`agy`) / Claude Code 작업 중 컨텍스트 잔여량·캐시 히트율·쿼터 파악이 어려움 | `statusbar/statusline-command.sh`가 stdin JSON을 파싱해 모델·노력 수준, 8칸 `CTX` 게이지, `↑/↓` 토큰·캐시 히트율, `5h`/`7d` 쿼터, 원격 마운트 안전 디스크 여유량(0.25s `ITIMER_REAL` 가드) 2줄 출력 |
-| **하드웨어 잔버그 패치** | AULA HERO 68 Air(`372e:103e`) 유선 입력 멈춤 및 오디오 절전 팝 노이즈 발생 | `hardware/aula-hid-keepalive` 데몬이 HID 인터페이스 2를 비차단 드레인하고 `70-aula-hero68-air.rules`(WebHID)·`audio_disable_powersave.conf`(`snd_hda_intel power_save=0`) 규칙 제공 |
-| **안전 배포 & AI 스킬** | 실환경 덮어쓰기 위험 및 새 PC마다 수동 순서 기억 부담 | `--dry-run` 사전 확인 + `~/.cache/ubuntudevsetting-backup/<timestamp>` 자동 백업, `skills/ubuntu-dev-setup/SKILL.md`로 GUI/헤드리스 분기 자동 설치·검증 |
+| **macOS 감성 GNOME 다크 데스크톱** | 테마·하단 독·한글 입력기·고정폭 개발 폰트를 매번 수동 세팅 | `desktop/apply-gnome-settings.sh`로 `WhiteSur-Dark` 테마·아이콘·배경화면, 하단 중앙 자동숨김 독(`48px`), `D2Coding Nerd Font`, `ibus` 한글(`kr+kr104`)을 한 번에 적용 |
+| **상단바 RunCat & Docker 라이브 제어** | GNOME 확장이 업데이트마다 깨지거나 Docker 확인을 매번 터미널에서 입력 | `topbar/topbar_monitors.py`가 GNOME 상단바에 **CPU 사용률에 맞춰 달리는 RunCat**과 **실행 중 Docker 컨테이너 수(`N up`) + 스크롤 GTK3 제어창(검색·셸·로그·재시작)**을 안정적으로 띄움 |
+| **0.1초 고속 Zsh & Starship 프롬프트** | `nvm` 초기화로 터미널이 느리게 열리고 기본 프롬프트 가독성이 낮음 | `shell/zshrc`의 `nvm` 지연 로드로 ~0.1초 만에 기동하며, Catppuccin Mocha 2줄 알약 `Starship`, `tux` 시스템 배너, `lsd` 아이콘 목록, `zoxide`·`fzf`·자동 추천을 기본 통합 |
+| **터미널 만능 문서 뷰어 (`fview` + `Yazi`)** | 터미널에서 `.pdf`, `.docx`, `.xlsx`, `.pptx`, `.sqlite`, `.ipynb` 내용 확인이 번거로움 | `viewer/fview`와 `Yazi` 미리보기가 문서 형식별로 자동 변환해 한글 폭이 깨지지 않는 깔끔한 표로 바로 보여 주고 캐시 재사용 |
+| **AI 코딩 CLI 전용 상태줄** | Claude Code / Antigravity CLI 작업 중 남은 컨텍스트와 토큰·쿼터를 한눈에 보기 어려움 | `statusbar/statusline-command.sh`가 모델명, 8칸 `CTX` 게이지, `↑/↓` 토큰·캐시 히트율, `5h`/`7d` 쿼터, 디스크 여유 공간을 2줄로 실시간 표시 |
+| **키보드·오디오 하드웨어 잔버그 수정** | AULA HERO 68 Air 유선 입력 멈춤 및 오디오 절전 팝 노이즈 발생 | `hardware/aula-hid-keepalive` 데몬과 `70-aula-hero68-air.rules` · `audio_disable_powersave.conf` 규칙으로 안정화 |
+| **안전 배포 & AI 에이전트 자동 설치** | 기존 설정 덮어쓰기 부담과 PC마다 달라지는 수동 설치 순서 | `--dry-run` 사전 확인 + `~/.cache/ubuntudevsetting-backup/<timestamp>` 자동 백업, `skills/ubuntu-dev-setup/SKILL.md`로 에이전트가 GUI/서버 환경을 자동 판별해 설치·검증 |
 
 ---
 
 ## Download & Installation
 
-이 저장소는 셸·Python 스크립트와 선언적 설정 파일로 구성되어 있어 별도 빌드 없이 저장소를 클론한 뒤 `bootstrap.sh`를 실행해 바로 적용합니다.
+별도 컴파일 없이 저장소를 클론한 뒤 `bootstrap.sh`로 원하는 모듈만 적용합니다.
 
 ### 1. 저장소 클론
 
@@ -96,14 +96,14 @@ cd ubuntudevsetting
 ### 2. 외부 오픈소스 도구 및 테마 설치 (`external/`)
 
 ```bash
-# APT 필수 패키지 + starship, lsd, yazi, glow, veet, D2Coding Nerd Font, RunCat SVG, Zsh 플러그인 2종
+# APT 필수 패키지 + starship, lsd, yazi, glow, veet, D2Coding Nerd Font, RunCat SVG, Zsh 플러그인 설치
 ./external/install-tools.sh
 
-# (GUI 데스크톱 선택) WhiteSur GTK 다크 테마 · 아이콘 · 배경화면 임시 클론 설치
+# (GUI 데스크톱 선택) WhiteSur 다크 GTK 테마 · 아이콘 · 배경화면 설치
 ./external/install-whitesur.sh
 ```
 
-> `./bootstrap.sh --external-tools --whitesur --all`처럼 부트스트랩 옵션으로 한 번에 실행할 수도 있습니다.
+> `./bootstrap.sh --external-tools --whitesur --all`처럼 `bootstrap.sh` 옵션으로 한 번에 실행할 수도 있습니다.
 
 ---
 
@@ -112,17 +112,17 @@ cd ubuntudevsetting
 ### 1. 전체 설치 (Ubuntu GNOME 데스크톱)
 
 ```bash
-# 1) 덮어쓸 대상 경로 사전 점검 (실제 파일 미변경)
+# 1) 변경될 파일 경로 미리 확인 (실제 파일 미변경)
 ./bootstrap.sh --dry-run --all
 
 # 2) 외부 도구 · WhiteSur 테마 · 표준 설정 일괄 적용
 ./bootstrap.sh --external-tools --whitesur --all
 ```
 
-### 2. 필요한 모듈만 골라 적용 (헤드리스 서버 / 선택 설치)
+### 2. 필요한 모듈만 골라 설치 (SSH 서버 / WSL / 선택 설치)
 
 ```bash
-# 원격 SSH 서버 / WSL 환경: 터미널 · 문서 뷰어 · AI 상태줄만 적용
+# GUI 없는 원격 서버 · WSL: 셸, 문서 뷰어, AI 상태줄만 깔끔하게 적용
 ./bootstrap.sh --external-tools --shell --viewer --statusbar
 
 # 하드웨어 패치 적용 (AULA HERO 68 Air 키보드 데몬 + udev/modprobe 안내 출력)
@@ -131,20 +131,20 @@ cd ubuntudevsetting
 
 | 옵션 | 적용 내용 |
 | :--- | :--- |
-| `--all` | `--shell`, `--viewer`, `--topbar`, `--desktop`, `--statusbar` 일괄 적용 |
+| `--all` | `--shell`, `--viewer`, `--topbar`, `--desktop`, `--statusbar` 전체 적용 |
 | `--shell` | `~/.zshrc`, `~/.config/starship.toml`, `~/.config/zsh/tux-banner.zsh`, `~/.config/lsd/config.yaml`, `~/.secrets.zsh`(`0600`) |
 | `--viewer` | `~/.local/bin/fview` 및 `~/.config/yazi/{yazi,keymap,package}.toml` |
-| `--topbar` | `topbar_monitors.py`, `docker-topbar-symbolic.svg` 배치 및 `ubuntu-topbar-monitors.service` 활성화 |
-| `--desktop` | GNOME 다크 모드, `WhiteSur-Dark` 테마·아이콘, 하단 중앙 독(`48px`), `D2Coding` 글꼴, `ibus` 한글 입력기 |
-| `--statusbar` | `~/.local/share/ubuntudevsetting/statusline-command.sh` 배치 |
+| `--topbar` | `topbar_monitors.py`, `docker-topbar-symbolic.svg` 설치 및 `ubuntu-topbar-monitors.service` 활성화 |
+| `--desktop` | GNOME 다크 모드, `WhiteSur-Dark` 테마·아이콘, 하단 중앙 독(`48px`), `D2Coding` 폰트, `ibus` 한글 입력기 |
+| `--statusbar` | `~/.local/share/ubuntudevsetting/statusline-command.sh` 설치 |
 | `--hardware` | `aula-hid-keepalive.service` 활성화 및 `/etc/udev/rules.d/`·`/etc/modprobe.d/` 복사 명령 안내 |
 | `--external-tools` | `external/install-tools.sh` 실행 (`x86_64` 공식 릴리스 + APT + 폰트 + Zsh 플러그인) |
-| `--whitesur` | `external/install-whitesur.sh` 실행 (임시 폴더 클론·설치 후 자동 삭제) |
-| `--dry-run` | 실제 변경 없이 `install`/`exec` 예정 경로만 출력 |
+| `--whitesur` | `external/install-whitesur.sh` 실행 (임시 클론·설치 후 자동 정리) |
+| `--dry-run` | 실제 변경 없이 적용 예정 경로만 미리 출력 |
 
-### 3. 개인 시크릿 분리 및 Post-Install 검증
+### 3. 개인 시크릿 분리 및 설치 확인
 
-개인 API 키·토큰·SSH 별칭은 버전 관리에서 제외된 `~/.secrets.zsh`(권한 `600`)에만 기입합니다.
+개인 API 키·토큰·SSH 별칭은 `~/.secrets.zsh`(권한 `600`)에만 보관합니다.
 
 ```bash
 chmod 600 ~/.secrets.zsh
@@ -152,7 +152,7 @@ chsh -s "$(command -v zsh)"
 exec zsh
 ```
 
-설치 후 검증 명령:
+설치 후 동작 확인:
 
 ```bash
 zsh -n ~/.zshrc
@@ -164,7 +164,7 @@ systemctl --user is-active ubuntu-topbar-monitors.service || true
 
 ### 4. AI 코딩 에이전트로 자동 세팅
 
-Claude Code, Codex, Antigravity 등의 에이전트에서 아래 한 줄로 환경 감지(GUI/헤드리스/`lsusb`)부터 설치·검증까지 실행할 수 있습니다.
+Claude Code, Codex, Antigravity 등의 에이전트에서 아래 문장 한 줄로 PC 환경 감지부터 설치·검증까지 자동으로 진행할 수 있습니다.
 
 ```text
 skills/ubuntu-dev-setup/SKILL.md 읽고 이 PC 환경에 맞게 순서대로 세팅해줘
@@ -178,28 +178,28 @@ skills/ubuntu-dev-setup/SKILL.md 읽고 이 PC 환경에 맞게 순서대로 세
 ubuntudevsetting/
 ├── bootstrap.sh                         # 모듈별 배포 CLI (--all, --dry-run, 자동 백업)
 ├── docs/
-│   ├── architecture.svg                 # Excalidraw 스타일 아키텍처 다이어그램
-│   └── demo.gif                         # 부트스트랩·미리보기·검증 터미널 데모
+│   ├── architecture.svg                 # 아키텍처 다이어그램
+│   └── demo.gif                         # GNOME 데스크톱 · 상단바 · Starship · Yazi 데모
 ├── desktop/
 │   └── apply-gnome-settings.sh          # gsettings 기반 WhiteSur 다크모드 · 독 · 한글 입력기 설정
 ├── external/
 │   ├── README.md                        # 외부 오픈소스 공식 저장소 목록
 │   ├── install-tools.sh                 # APT · GitHub 최신 릴리스 · D2Coding · RunCat · Zsh 플러그인 설치
-│   └── install-whitesur.sh              # WhiteSur GTK 테마 · 아이콘 · 배경화면 임시 클론 설치
+│   └── install-whitesur.sh              # WhiteSur GTK 테마 · 아이콘 · 배경화면 설치
 ├── hardware/
 │   ├── 70-aula-hero68-air.rules         # AULA 키보드(372e) WebHID udev 규칙
 │   ├── audio_disable_powersave.conf     # snd_hda_intel power_save=0 오디오 노이즈 방지
-│   ├── aula-hid-keepalive               # AULA HERO 68 Air(372e:103e) 인터페이스 2 드레인 데몬
+│   ├── aula-hid-keepalive               # AULA HERO 68 Air(372e:103e) HID keepalive 데몬
 │   └── aula-hid-keepalive.service       # systemd --user HID keepalive 서비스 유닛
 ├── shell/
 │   ├── lsd-config.yaml                  # lsd 디렉터리 우선 정렬 및 컬럼 설정
 │   ├── secrets.zsh.example              # ~/.secrets.zsh (mode 600) 빈 템플릿
-│   ├── starship.toml                    # Catppuccin Mocha 2줄 알약 프롬프트 · Docker 커스텀 모듈
+│   ├── starship.toml                    # Catppuccin Mocha 2줄 알약 프롬프트 · Docker 모듈
 │   ├── tux-banner.zsh                   # 미니 펭귄(Tux) 시스템·RAM·Docker 상태 배너
-│   └── zshrc                            # NVM 640ms 지연 로드 · zoxide · fzf · 자동 추천 설정
+│   └── zshrc                            # NVM 지연 로드 · zoxide · fzf · 자동 추천 설정
 ├── skills/
 │   └── ubuntu-dev-setup/
-│       └── SKILL.md                     # AI 에이전트용 5단계 자동 세팅·스모크 검증 절차
+│       └── SKILL.md                     # AI 에이전트용 5단계 자동 세팅·스모크 검증 가이드
 ├── statusbar/
 │   └── statusline-command.sh            # AGY · Claude Code 하단 상태줄 (CTX · 캐시 · 쿼터 · 디스크)
 ├── topbar/
