@@ -79,8 +79,20 @@ GUI 데스크톱이고 사용자가 테마를 원하면 실행한다(임시 폴�
 - `shell/`: `~/.zshrc`(0.1초 고속 NVM 지연 로드 · Starship · lsd · zoxide · fzf · Tux 배너 · 회색 명령어 자동 추천), `~/.config/starship.toml`, `~/.config/zsh/tux-banner.zsh`, `~/.config/lsd/config.yaml`, `~/.secrets.zsh`(없을 때만 `600` 템플릿 생성)
 - `viewer/`: `~/.local/bin/fview`, `~/.config/yazi/{yazi,keymap,package}.toml`
 - `topbar/`: `~/.local/share/topbar-monitors/topbar_monitors.py`, `docker-topbar-symbolic.svg`, `systemd --user ubuntu-topbar-monitors.service` 자동 기동
-- `desktop/`: 다크 모드, `WhiteSur-Dark` 테마·아이콘, `D2KodingLigature Nerd Font Mono 12`, 하단 중앙 맥 스타일 독(`48px`, 자동숨김), 한국어 `ibus` 입력기 적용
+- `desktop/`: 다크 모드, `WhiteSur-Dark` 테마·아이콘, `D2KodingLigature Nerd Font 12`, 하단 중앙 맥 스타일 독(`48px`, 자동숨김), 한국어 `ibus` 입력기 적용
 - `statusbar/`: `~/.local/share/ubuntudevsetting/statusline-command.sh` 배치
+
+### Step 3-B. macOS 스타일 키배열 적용 (GUI 데스크톱 · 선택)
+
+사용자가 맥 스타일 단축키(`Cmd+T/W/Q`, `Ctrl+Cmd+Q` 잠금, `CapsLock` 한영, 터미널 `Cmd+C/V/T/W` 분기)를 원하면 실행한다.
+
+```bash
+./bootstrap.sh --dry-run --mac-keys
+./bootstrap.sh --mac-keys
+```
+
+- 사용자 설정(`~/.config/keyd/app.conf`, `~/.config/xkb/`, GNOME 45~51 `keyd` 확장, `gsettings`)은 즉시 반영된다.
+- 시스템 데몬(`keyd`, `keyd-application-mapper`, `wl-clipboard`, `/etc/keyd/default.conf`, `keyd` 그룹)은 안내되는 `sudo ./mac-keys/install-mac-keys.sh` 1줄을 사용자가 터미널에서 실행하도록 안내하고, 터미널 전용 분기 활성화에는 1회 로그아웃·재로그인이 필요함을 알린다.
 
 ### Step 4. 하드웨어 잔버그 패치 (해당 PC만 선택 적용)
 

@@ -9,6 +9,7 @@ DO_VIEWER=0
 DO_TOPBAR=0
 DO_DESKTOP=0
 DO_STATUSBAR=0
+DO_MAC_KEYS=0
 DO_HARDWARE=0
 DO_EXT_TOOLS=0
 DO_WHITESUR=0
@@ -26,6 +27,7 @@ usage() {
   --statusbar      AI 코딩 CLI(AGY · Claude) 하단 상태줄 스크립트 배치
 
 선택 모듈:
+  --mac-keys       macOS 스타일 키배열(keyd 앱별 분기 · CapsLock 한영 · GNOME 45~51 확장)
   --hardware       AULA 키보드 유선 멈춤 우회 데몬 + 오디오 절전 노이즈 패치 안내
   --external-tools 외부 오픈소스 도구(starship, lsd, yazi, veet, D2Coding 등) 공식 설치
   --whitesur       외부 WhiteSur 맥 테마·아이콘·배경화면 임시 클론 설치
@@ -50,6 +52,7 @@ while [[ $# -gt 0 ]]; do
     --topbar)         DO_TOPBAR=1 ;;
     --desktop)        DO_DESKTOP=1 ;;
     --statusbar)      DO_STATUSBAR=1 ;;
+    --mac-keys)       DO_MAC_KEYS=1 ;;
     --hardware)       DO_HARDWARE=1 ;;
     --external-tools) DO_EXT_TOOLS=1 ;;
     --whitesur)       DO_WHITESUR=1 ;;
@@ -124,6 +127,18 @@ fi
 
 if [[ "$DO_STATUSBAR" -eq 1 ]]; then
   deploy_file "$ROOT/statusbar/statusline-command.sh" "$HOME/.local/share/ubuntudevsetting/statusline-command.sh" 0755
+fi
+
+if [[ "$DO_MAC_KEYS" -eq 1 ]]; then
+  deploy_file "$ROOT/mac-keys/keyd/app.conf"                            "$HOME/.config/keyd/app.conf"                                    0644
+  deploy_file "$ROOT/mac-keys/xkb/symbols/custom"                       "$HOME/.config/xkb/symbols/custom"                               0644
+  deploy_file "$ROOT/mac-keys/xkb/rules/evdev"                          "$HOME/.config/xkb/rules/evdev"                                  0644
+  deploy_file "$ROOT/mac-keys/gnome-extension/keyd/metadata.json"       "$HOME/.local/share/gnome-shell/extensions/keyd/metadata.json"   0644
+  deploy_file "$ROOT/mac-keys/gnome-extension/keyd/extension.js"        "$HOME/.local/share/gnome-shell/extensions/keyd/extension.js"    0644
+  run_step bash "$ROOT/mac-keys/apply-mac-keys-user.sh"
+  echo "[안내] 전역 키배열 데몬(keyd · keyd-application-mapper · wl-clipboard)은 아래 1줄로 설치·활성화하세요:"
+  echo "  sudo '$ROOT/mac-keys/install-mac-keys.sh'"
+  echo "[안내] 터미널 전용 Cmd+T/W/C/V 분기는 설치 후 1회 로그아웃·재로그인하면 활성화됩니다."
 fi
 
 if [[ "$DO_HARDWARE" -eq 1 ]]; then

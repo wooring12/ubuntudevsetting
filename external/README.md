@@ -18,3 +18,5 @@
 - **GNOME RunCat Icons** — https://github.com/win0err/gnome-runcat
 - **zsh-autosuggestions** — https://github.com/zsh-users/zsh-autosuggestions
 - **zsh-syntax-highlighting** — https://github.com/zsh-users/zsh-syntax-highlighting
+- **keyd** — https://github.com/rvaiya/keyd
+- **wl-clipboard** — https://github.com/bugaevc/wl-clipboard

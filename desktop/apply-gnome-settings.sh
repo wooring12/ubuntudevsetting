@@ -11,7 +11,7 @@ echo "[desktop] 다크 모드 · WhiteSur 테마 · D2Coding 글꼴 적용..."
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' || true
 gsettings set org.gnome.desktop.interface gtk-theme 'WhiteSur-Dark' || true
 gsettings set org.gnome.desktop.interface icon-theme 'WhiteSur-dark' || true
-gsettings set org.gnome.desktop.interface monospace-font-name 'D2KodingLigature Nerd Font Mono 12' || true
+gsettings set org.gnome.desktop.interface monospace-font-name 'D2KodingLigature Nerd Font 12' || true
 
 echo "[desktop] 하단 중앙 맥 스타일 독(Ubuntu Dock / Dash-to-Dock) 적용..."
 gsettings set org.gnome.shell.extensions.dash-to-dock dock-position 'BOTTOM' || true

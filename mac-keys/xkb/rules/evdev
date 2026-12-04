@@ -1,0 +1,4 @@
+! include %S/evdev
+
+! option = symbols
+  custom:caps_hangul = +custom(caps_hangul)

@@ -1,0 +1,14 @@
+{
+  "name": "keyd",
+  "description": "Expose active window class/title to keyd-application-mapper on GNOME Shell.",
+  "uuid": "keyd",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ]
+}

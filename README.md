@@ -73,8 +73,9 @@
 | 영역 | 기본 우분투의 불편함 | `ubuntudevsetting`의 해결 방식 |
 | :--- | :--- | :--- |
 | **macOS 감성 GNOME 다크 데스크톱** | 테마·하단 독·한글 입력기·고정폭 개발 폰트를 매번 수동 세팅 | `desktop/apply-gnome-settings.sh`로 `WhiteSur-Dark` 테마·아이콘·배경화면, 하단 중앙 자동숨김 독(`48px`), `D2Coding Nerd Font`, `ibus` 한글(`kr+kr104`)을 한 번에 적용 |
+| **macOS 스타일 키배열 (`--mac-keys`)** | 우분투 기본 `Ctrl` 단축키와 터미널 복붙(`Ctrl+Shift+C/V`)이 맥 습관과 충돌 | `mac-keys/`가 `keyd`로 `Alt→Cmd`·`Win→Option`·`CapsLock` 한영·`Cmd+T/W/Q`·`Ctrl+Cmd+Q`(잠금)·`Option` 단어 이동/삭제·`Cmd+Shift+3/4/5`(스크린샷)을 적용하고, `keyd-application-mapper` + GNOME 45~51 확장으로 터미널 `Cmd+T/W/C/V`와 물리 `Ctrl+C`(중단)를 분리 |
 | **상단바 RunCat & Docker 라이브 제어** | GNOME 확장이 업데이트마다 깨지거나 Docker 확인을 매번 터미널에서 입력 | `topbar/topbar_monitors.py`가 GNOME 상단바에 **CPU 사용률에 맞춰 달리는 RunCat**과 **실행 중 Docker 컨테이너 수(`N up`) + 스크롤 GTK3 제어창(검색·셸·로그·재시작)**을 안정적으로 띄움 |
-| **0.1초 고속 Zsh & Starship 프롬프트** | `nvm` 초기화로 터미널이 느리게 열리고 기본 프롬프트 가독성이 낮음 | `shell/zshrc`의 `nvm` 지연 로드로 ~0.1초 만에 기동하며, Catppuccin Mocha 2줄 알약 `Starship`, `tux` 시스템 배너, `lsd` 아이콘 목록, `zoxide`·`fzf`·자동 추천을 기본 통합 |
+| **0.1초 고속 Zsh & Starship 프롬프트** | `nvm` 초기화로 터미널이 느리게 열리고 기본 프롬프트 가독성이 낮음 | `shell/zshrc`의 `nvm` 지연 로드로 ~0.1초 만에 기동하며, Catppuccin Mocha 2줄 알약 `Starship`, `tux` 시스템 배너, `lsd` 아이콘 목록, `zoxide`·`fzf`·자동 추천, macOS 호환 `open`·`pbcopy`·`pbpaste`를 기본 통합 |
 | **터미널 만능 문서 뷰어 (`fview` + `Yazi`)** | 터미널에서 `.pdf`, `.docx`, `.xlsx`, `.pptx`, `.sqlite`, `.ipynb` 내용 확인이 번거로움 | `viewer/fview`와 `Yazi` 미리보기가 문서 형식별로 자동 변환해 한글 폭이 깨지지 않는 깔끔한 표로 바로 보여 주고 캐시 재사용 |
 | **AI 코딩 CLI 전용 상태줄** | Claude Code / Antigravity CLI 작업 중 남은 컨텍스트와 토큰·쿼터를 한눈에 보기 어려움 | `statusbar/statusline-command.sh`가 모델명, 8칸 `CTX` 게이지, `↑/↓` 토큰·캐시 히트율, `5h`/`7d` 쿼터, 디스크 여유 공간을 2줄로 실시간 표시 |
 | **키보드·오디오 하드웨어 잔버그 수정** | AULA HERO 68 Air 유선 입력 멈춤 및 오디오 절전 팝 노이즈 발생 | `hardware/aula-hid-keepalive` 데몬과 `70-aula-hero68-air.rules` · `audio_disable_powersave.conf` 규칙으로 안정화 |
@@ -115,8 +116,9 @@ cd ubuntudevsetting
 # 1) 변경될 파일 경로 미리 확인 (실제 파일 미변경)
 ./bootstrap.sh --dry-run --all
 
-# 2) 외부 도구 · WhiteSur 테마 · 표준 설정 일괄 적용
-./bootstrap.sh --external-tools --whitesur --all
+# 2) 외부 도구 · WhiteSur 테마 · 표준 설정 + macOS 키배열 일괄 적용
+./bootstrap.sh --external-tools --whitesur --all --mac-keys
+sudo ./mac-keys/install-mac-keys.sh
 ```
 
 ### 2. 필요한 모듈만 골라 설치 (SSH 서버 / WSL / 선택 설치)
@@ -137,6 +139,7 @@ cd ubuntudevsetting
 | `--topbar` | `topbar_monitors.py`, `docker-topbar-symbolic.svg` 설치 및 `ubuntu-topbar-monitors.service` 활성화 |
 | `--desktop` | GNOME 다크 모드, `WhiteSur-Dark` 테마·아이콘, 하단 중앙 독(`48px`), `D2Coding` 폰트, `ibus` 한글 입력기 |
 | `--statusbar` | `~/.local/share/ubuntudevsetting/statusline-command.sh` 설치 |
+| `--mac-keys` | macOS 키배열(`keyd`·앱별 분기 `app.conf`·GNOME 45~51 확장·`CapsLock` 한영 XKB) 및 `install-mac-keys.sh` 안내 |
 | `--hardware` | `aula-hid-keepalive.service` 활성화 및 `/etc/udev/rules.d/`·`/etc/modprobe.d/` 복사 명령 안내 |
 | `--external-tools` | `external/install-tools.sh` 실행 (`x86_64` 공식 릴리스 + APT + 폰트 + Zsh 플러그인) |
 | `--whitesur` | `external/install-whitesur.sh` 실행 (임시 클론·설치 후 자동 정리) |
@@ -162,7 +165,24 @@ ZSH_NO_TUX=1 zsh -ic 'typeset -f _zsh_autosuggest_start >/dev/null && alias ll >
 systemctl --user is-active ubuntu-topbar-monitors.service || true
 ```
 
-### 4. AI 코딩 에이전트로 자동 세팅
+### 4. macOS 스타일 주요 단축키 (`--mac-keys`)
+
+물리 키 배열: `[Ctrl]` `[Win = Option]` `[Alt = Cmd]` `[Space]` `[오른쪽 Alt = Globe(짧게 누르면 한영)]`
+
+| 동작 | 단축키 |
+| :--- | :--- |
+| 한영 전환 / 입력 소스 전환 | `CapsLock` (또는 오른쪽 Alt 탭) / `Cmd + Space` |
+| 앱 검색 (Spotlight) / 이모지 | `Option + Space` / `Ctrl + Cmd + Space` |
+| 화면 잠금 / 전체화면 전환 | `Ctrl + Cmd + Q` / `Ctrl + Cmd + F` (`Globe + F`) |
+| 앱 종료 / 숨기기·최소화 / 앱 전환 | `Cmd + Q` / `Cmd + H`·`M` / `Cmd + Tab` (`Cmd + \``) |
+| 새 탭 / 탭 닫기 / 닫은 탭 복원 / 탭 이동 | `Cmd + T` / `Cmd + W` / `Cmd + Shift + T` / `Cmd + Shift + [ ]` |
+| 터미널 복붙·새 탭·닫기·비우기 (재로그인 후) | `Cmd + C`·`V`·`T`·`W`·`K` (물리 `Ctrl + C`는 명령 중단 유지) |
+| 줄·문서 이동 / 단어 이동·삭제 | `Cmd + 방향키` / `Option + 방향키`·`Backspace` |
+| 스크린샷 (전체 / 영역·창 UI / 화면 녹화) | `Cmd + Shift + 3` / `4` / `5` |
+
+> 비상 시 `Backspace + Escape + Enter`를 동시에 누르면 `keyd`를 즉시 중지할 수 있습니다.
+
+### 5. AI 코딩 에이전트로 자동 세팅
 
 Claude Code, Codex, Antigravity 등의 에이전트에서 아래 문장 한 줄로 PC 환경 감지부터 설치·검증까지 자동으로 진행할 수 있습니다.
 
@@ -191,6 +211,12 @@ ubuntudevsetting/
 │   ├── audio_disable_powersave.conf     # snd_hda_intel power_save=0 오디오 노이즈 방지
 │   ├── aula-hid-keepalive               # AULA HERO 68 Air(372e:103e) HID keepalive 데몬
 │   └── aula-hid-keepalive.service       # systemd --user HID keepalive 서비스 유닛
+├── mac-keys/
+│   ├── apply-mac-keys-user.sh           # GNOME 단축키 · CapsLock 한영 XKB · 확장 활성화
+│   ├── install-mac-keys.sh              # keyd · keyd-application-mapper · wl-clipboard 시스템 설치
+│   ├── gnome-extension/keyd/            # GNOME 45~51 활성 창 감지 확장 (metadata.json · extension.js)
+│   ├── keyd/                            # 전역 macOS 키맵(default.conf) · 터미널/브라우저/Finder 분기(app.conf)
+│   └── xkb/                             # CapsLock -> Hangul 사용자 XKB 규칙 (symbols/custom · rules/evdev)
 ├── shell/
 │   ├── lsd-config.yaml                  # lsd 디렉터리 우선 정렬 및 컬럼 설정
 │   ├── secrets.zsh.example              # ~/.secrets.zsh (mode 600) 빈 템플릿
@@ -226,6 +252,7 @@ ubuntudevsetting/
 | **Document Rendering** | [glow](https://github.com/charmbracelet/glow) · [Pandoc](https://pandoc.org/) · [Poppler (`pdftotext`)](https://poppler.freedesktop.org/) · [w3m](https://w3m.sourceforge.net/) · [chafa](https://github.com/hpjansson/chafa) | `viewer/fview`의 Markdown·Word·PDF·HTML 변환 및 CJK 폭 정렬 표 렌더링 |
 | **Font & Top Bar Icons** | [D2Coding Nerd Font](https://github.com/ryanoasis/nerd-fonts) · [win0err/gnome-runcat](https://github.com/win0err/gnome-runcat) | 한글 고정폭 합자 폰트 및 CPU 사용률 비례 RunCat 심볼릭 아이콘 6종 |
 | **Tray & Hardware Protocols** | [StatusNotifierItem / DBusMenu](https://www.freedesktop.org/wiki/Specifications/StatusNotifierItem/) · [Docker Engine API](https://docs.docker.com/engine/api/) · [Linux `hidraw` / `udev`](https://docs.kernel.org/hid/hidraw.html) | `topbar_monitors.py`의 D-Bus 트레이·Unix 소켓 제어 및 `aula-hid-keepalive` HID 드레인 |
+| **macOS Keymap** | [keyd](https://github.com/rvaiya/keyd) · [wl-clipboard](https://github.com/bugaevc/wl-clipboard) | `mac-keys/`의 Wayland 전역 키 리매핑·앱별 단축키 분기 및 `pbcopy`/`pbpaste` 클립보드 연동 |
 
 ---
 
